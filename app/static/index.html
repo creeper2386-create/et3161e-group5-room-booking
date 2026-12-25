@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KHĐTKT.QT.13 – Classroom &amp; Computer Lab Reservation System</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">QT.13</div>
+      <div>
+        <h1>Classroom &amp; Computer Lab Reservation System</h1>
+        <p class="subtitle">ET3161E · Group 5 · Decision 3294/QĐ-ĐHKT-KHĐTKT</p>
+      </div>
+    </div>
+    <div class="auth-area" id="authArea">
+      <div id="loggedOutControls" class="auth-controls">
+        <input id="loginUser" type="text" placeholder="Username" value="lecturer1" />
+        <input id="loginPass" type="password" placeholder="Password" value="Demo@1234" />
+        <button class="btn btn-primary" onclick="handleLogin()">Sign In</button>
+      </div>
+      <div id="loggedInControls" class="auth-controls hidden">
+        <span class="user-pill" id="userBadge"></span>
+        <button class="btn btn-ghost" onclick="handleLogout()">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="demo-bar">
+    <span class="demo-label">Quick Role Demo (pwd: <code>Demo@1234</code>):</span>
+    <button class="chip" onclick="quickLogin('lecturer1')">Lecturer</button>
+    <button class="chip" onclick="quickLogin('student1')">Student / Club</button>
+    <button class="chip" onclick="quickLogin('leader1')">Unit Leader</button>
+    <button class="chip" onclick="quickLogin('youth1')">Youth Union</button>
+    <button class="chip" onclick="quickLogin('officer1')">P. KHĐT-KT Officer</button>
+    <button class="chip" onclick="quickLogin('csvc1')">P. CSVC Staff</button>
+    <button class="chip" onclick="quickLogin('admin1')">System Admin</button>
+    <a class="chip chip-link" href="/docs" target="_blank" rel="noopener">Swagger API ↗</a>
+  </section>
+
+  <nav class="tabs" id="navTabs"></nav>
+
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Tab: Public Schedule -->
+    <section id="tab-public" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Public Confirmed Schedule (UC-18 · BR-06)</h2>
+          <p class="muted">Shows only allocations formally approved by P. KHĐT-KT.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="loadPublicSchedule()">Refresh</button>
+      </div>
+      <div id="publicScheduleBox"></div>
+    </section>
+
+    <!-- Tab: Availability -->
+    <section id="tab-availability" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <h2>Live Room &amp; Lab Availability Matrix (UC-04 · FR-02)</h2>
+          <p class="muted">Click any <strong>FREE</strong> slot to prefill a room request.</p>
+        </div>
+        <div class="filters">
+          <input type="date" id="availDate" />
+          <select id="availCampus">
+            <option value="">All Campuses</option>
+            <option value="CS-A">CS-A</option>
+            <option value="CS-B">CS-B</option>
+            <option value="CS-N">CS-N</option>
+          </select>
+          <select id="availType">
+            <option value="">All Room Types</option>
+            <option value="LECTURE_HALL">Lecture Hall</option>
+            <option value="COMPUTER_LAB">Computer Lab</option>
+            <option value="SEMINAR_ROOM">Seminar Room</option>
+          </select>
+          <button class="btn btn-primary" onclick="loadAvailability()">Search</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="badge free">FREE</span>
+        <span class="badge uis">BOOKED_UIS</span>
+        <span class="badge booked">BOOKED_INTERNAL</span>
+        <span class="badge maint">UNDER_MAINTENANCE</span>
+      </div>
+      <div id="availabilityBox"></div>
+    </section>
+
+    <!-- Tab: New Request / QT.13.01 -->
+    <section id="tab-new-request" class="panel hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Submit Online Request (UC-05 / UC-06)</h2>
+          <div id="urgentBanner" class="alert alert-danger hidden"></div>
+          <form id="requestForm" onsubmit="submitRequest(event)">
+            <div class="form-row">
+              <label>Channel</label>
+              <select id="reqChannel" onchange="toggleMakeupFields()">
+                <option value="ONLINE_MAKEUP">Make-up Lecture (ONLINE_MAKEUP)</option>
+                <option value="ONLINE_EVENT">Department Seminar / Event (ONLINE_EVENT)</option>
+                <option value="CLUB_YOUTH_UNION">Club / Youth Union Activity (CLUB_YOUTH_UNION)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Course Section / Task ID (BR-09)</label>
+              <input id="reqSection" required placeholder="e.g. ET3161E-MAKEUP-01" />
+            </div>
+            <div class="form-grid">
+              <div class="form-row">
+                <label>Usage Date</label>
+                <input id="reqDate" type="date" required onchange="previewLeadTime()" />
+              </div>
+              <div class="form-row">
+                <label>Shift</label>
+                <select id="reqShift">
+                  <option value="SHIFT_1">SHIFT_1 (07:00–09:30)</option>
+                  <option value="SHIFT_2">SHIFT_2 (09:40–12:10)</option>
+                  <option value="SHIFT_3">SHIFT_3 (13:00–15:30)</option>
+                  <option value="SHIFT_4">SHIFT_4 (15:40–18:10)</option>
+                  <option value="SHIFT_5">SHIFT_5 (18:20–20:50)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>Num Days (1–3, BR-09)</label>
+                <input id="reqDays" type="number" min="1" max="5" value="1" required />
+              </div>
+              <div class="form-row">
+                <label>Min Capacity</label>
+                <input id="reqCapacity" type="number" min="1" value="40" required />
+              </div>
+              <div class="form-row">
+                <label>Campus</label>
+                <select id="reqCampus">
+                  <option value="CS-A">CS-A</option>
+                  <option value="CS-B" selected>CS-B</option>
+                  <option value="CS-N">CS-N</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>Room Type</label>
+                <select id="reqType">
+                  <option value="LECTURE_HALL">Lecture Hall</option>
+                  <option value="COMPUTER_LAB">Computer Lab</option>
+                  <option value="SEMINAR_ROOM">Seminar Room</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Preferred Room ID (optional)</label>
+              <input id="reqPrefRoom" type="number" placeholder="Leave blank for officer selection" />
+            </div>
+            <div id="makeupFields">
+              <div class="form-grid">
+                <div class="form-row">
+                  <label>Missed Lecture Date (BR-09)</label>
+                  <input id="reqMissedDate" type="date" />
+                </div>
+                <div class="form-row">
+                  <label>Missed Shift (BR-09)</label>
+                  <select id="reqMissedShift">
+                    <option value="">-- Select --</option>
+                    <option value="SHIFT_1">SHIFT_1</option>
+                    <option value="SHIFT_2">SHIFT_2</option>
+                    <option value="SHIFT_3">SHIFT_3</option>
+                    <option value="SHIFT_4">SHIFT_4</option>
+                    <option value="SHIFT_5">SHIFT_5</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>Missed Lecture Reason (BR-09)</label>
+                <input id="reqMissedReason" placeholder="e.g. Conference travel" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Usage Purpose / Notes</label>
+              <textarea id="reqReason" rows="2" required placeholder="Describe session purpose"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Room Request</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Annual Usage Plan – Form KHĐTKT.QT.13.01 (UC-07)</h2>
+          <p class="muted">For Lecturers/Staff &amp; Unit Leaders. Due before December (BR-02).</p>
+          <form onsubmit="submitAnnualPlan(event)">
+            <div class="form-grid">
+              <div class="form-row">
+                <label>Academic Year</label>
+                <input id="planYear" type="number" value="2027" required />
+              </div>
+              <div class="form-row">
+                <label>Planned Date</label>
+                <input id="planDate" type="date" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Plan Title</label>
+              <input id="planTitle" required placeholder="e.g. Annual Computer Lab Plan 2027" />
+            </div>
+            <div class="form-grid">
+              <div class="form-row">
+                <label>Section / Program</label>
+                <input id="planSection" required placeholder="e.g. EXIT-ENG-2027" />
+              </div>
+              <div class="form-row">
+                <label>Shift</label>
+                <select id="planShift">
+                  <option value="SHIFT_1">SHIFT_1</option>
+                  <option value="SHIFT_2">SHIFT_2</option>
+                  <option value="SHIFT_3" selected>SHIFT_3</option>
+                  <option value="SHIFT_4">SHIFT_4</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Late-December Justification (if overdue)</label>
+              <input id="planOverdueReason" placeholder="Optional unless past December cutoff" />
+            </div>
+            <button type="submit" class="btn btn-secondary">Submit Annual Plan QT.13.01</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab: My Requests & Inbox -->
+    <section id="tab-my-requests" class="panel hidden">
+      <div class="panel-header">
+        <h2>My Requests &amp; Notification Inbox (UC-08 · UC-14)</h2>
+        <button class="btn btn-secondary" onclick="loadMyRequests()">Refresh</button>
+      </div>
+      <div id="myRequestsBox"></div>
+      <h3 class="mt-2">Portal Notifications (Observer Pattern)</h3>
+      <div id="notificationsBox"></div>
+    </section>
+
+    <!-- Tab: Unit / Youth Approval -->
+    <section id="tab-approvals" class="panel hidden">
+      <div class="panel-header">
+        <h2>Stage B2 – Unit Leader / Youth Union Approvals (UC-09)</h2>
+        <button class="btn btn-secondary" onclick="loadApprovals()">Refresh</button>
+      </div>
+      <h3>Pending Club / Youth Union Requests</h3>
+      <div id="pendingClubBox"></div>
+      <h3 class="mt-2">Pending Annual Plans (Form KHĐTKT.QT.13.01)</h3>
+      <div id="pendingPlansBox"></div>
+    </section>
+
+    <!-- Tab: P. KHĐT-KT Scheduling -->
+    <section id="tab-scheduling" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <h2>Stage B3 – P. KHĐT-KT Scheduling Queue (UC-10..13)</h2>
+          <p class="muted">Urgent (&lt; 3 working days) requests are prioritized at the top.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="loadScheduling()">Refresh</button>
+      </div>
+      <div id="schedulingQueueBox"></div>
+      <div id="conflictResultBox" class="mt-2"></div>
+      <h3 class="mt-2">Active Confirmed Allocations (Swap / Revoke – UC-13)</h3>
+      <div id="activeAllocationsBox"></div>
+    </section>
+
+    <!-- Tab: P. CSVC Handover -->
+    <section id="tab-handover" class="panel hidden">
+      <div class="panel-header">
+        <h2>Stages B4–B6 – P. CSVC Opening Schedule &amp; Handover (UC-15..17)</h2>
+        <button class="btn btn-secondary" onclick="loadHandover()">Refresh</button>
+      </div>
+      <div id="handoverBox"></div>
+      <h3 class="mt-2">Room Maintenance Control (BR-10)</h3>
+      <div id="maintenanceRoomsBox"></div>
+    </section>
+
+    <!-- Tab: Analytics, Archive & Admin -->
+    <section id="tab-admin" class="panel hidden">
+      <div class="panel-header">
+        <h2>Stage B7 – KPIs, 1-Year Archive, Audit Trail &amp; Rule Config (UC-03 · UC-19)</h2>
+        <div>
+          <button class="btn btn-primary" onclick="sealClosedArchive()">Seal Closed Requests</button>
+          <button class="btn btn-secondary" onclick="loadAdminAndAnalytics()">Refresh</button>
+        </div>
+      </div>
+      <div id="kpiBox" class="kpi-grid"></div>
+      <h3 class="mt-2">Sealed Archives (&ge; 1-Year Retention – BR-08)</h3>
+      <div id="archivesBox"></div>
+      <h3 class="mt-2">Configurable Business Rules (UC-03)</h3>
+      <div id="rulesBox"></div>
+      <h3 class="mt-2">Immutable Audit Log (UR-24 · NFR-04)</h3>
+      <div id="auditBox"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
