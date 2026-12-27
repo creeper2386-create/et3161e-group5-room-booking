@@ -12,8 +12,8 @@ from app.api.schemas import (
     SwapAllocationIn,
 )
 from app.db.database import get_db
-from app.db.models import RoomRequest, User
-from app.domain.enums import UserRole
+from app.db.models import Room, RoomRequest, User
+from app.domain.enums import UserRole, shift_label
 from app.domain.exceptions import NotFoundError
 from app.services.scheduling_service import SchedulingService
 
@@ -39,9 +39,19 @@ def active_allocations(
     _user: User = Depends(require_roles(*SCHEDULER_ROLES)),
     db: Session = Depends(get_db),
 ) -> list[AllocationOut]:
-    return [
-        AllocationOut.model_validate(a) for a in SchedulingService(db).list_active_allocations()
-    ]
+    rows = SchedulingService(db).list_active_allocations()
+    out: list[AllocationOut] = []
+    for a in rows:
+        room = db.get(Room, a.room_id)
+        req = db.get(RoomRequest, a.request_id)
+        item = AllocationOut.model_validate(a)
+        item.room_name = room.room_name if room else None
+        item.campus = room.campus if room else None
+        item.request_code = req.request_code if req else None
+        item.course_section_id = req.course_section_id if req else None
+        item.shift_label = shift_label(a.usage_shift)
+        out.append(item)
+    return out
 
 
 @router.post("/requests/{request_id}/conflict-check")

@@ -1,6 +1,7 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, Query, Request, status
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_client_ip, get_current_user, require_roles
@@ -16,7 +17,7 @@ from app.api.schemas import (
     UpdateRequestIn,
 )
 from app.db.database import get_db
-from app.db.models import User
+from app.db.models import Notification, User
 from app.domain.enums import UserRole
 from app.services.request_service import RequestService
 
@@ -194,3 +195,17 @@ def my_notifications(
     return [
         NotificationOut.model_validate(n) for n in RequestService(db).get_my_notifications(user)
     ]
+
+
+@router.post("/notifications/read-all")
+def mark_all_notifications_read(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    result = db.execute(
+        update(Notification)
+        .where(Notification.user_id == user.user_id, Notification.is_read.is_(False))
+        .values(is_read=True)
+    )
+    db.commit()
+    return {"updated": result.rowcount or 0}

@@ -182,6 +182,11 @@ class AllocationOut(BaseModel):
     handover_time: datetime | None
     handover_notes: str | None
     version: int
+    room_name: str | None = None
+    campus: str | None = None
+    request_code: str | None = None
+    course_section_id: str | None = None
+    shift_label: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

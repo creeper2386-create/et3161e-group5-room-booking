@@ -7,8 +7,26 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password, utc_now
-from app.db.models import Room, SystemConfig, UisSchedule, Unit, User
-from app.domain.enums import RoomStatus, RoomType, UsageShift, UserRole
+from app.db.models import (
+    AuditLog,
+    Room,
+    RoomAllocation,
+    RoomRequest,
+    SystemConfig,
+    UisSchedule,
+    Unit,
+    User,
+    make_active_slot_key,
+)
+from app.domain.enums import (
+    AllocationStatus,
+    RequestChannel,
+    RoomRequestStatus,
+    RoomStatus,
+    RoomType,
+    UsageShift,
+    UserRole,
+)
 
 DEMO_PASSWORD = "Demo@1234"
 
@@ -249,4 +267,96 @@ def seed_database(db: Session) -> None:
         ),
     ]
     db.add_all(uis_rows)
+
+    user_map = {u.username: u for u in users}
+    demo_date_1 = date.today() + timedelta(days=12)
+    demo_date_2 = date.today() + timedelta(days=13)
+    demo_date_3 = date.today() + timedelta(days=14)
+
+    # 1. Confirmed booking so Public Schedule, Allocations & Handover show live data on open
+    demo_req_1 = RoomRequest(
+        request_code="REQ-DEMO-001",
+        channel=RequestChannel.ONLINE_EVENT.value,
+        requester_id=user_map["lecturer1"].user_id,
+        unit_id=unit_map["FIT"],
+        course_section_id="ET3161E-DEMO-01",
+        num_days=1,
+        usage_date=demo_date_1,
+        shift=UsageShift.SHIFT_2.value,
+        room_type=RoomType.LECTURE_HALL.value,
+        min_capacity=40,
+        campus="CS-A",
+        preferred_room_id=room_map["P.201"].room_id,
+        reason="Capstone design review workshop",
+        is_urgent=False,
+        status=RoomRequestStatus.ROOM_ALLOCATED.value,
+        decision_note="Allocated P.201 (1 shift) & published to schedule.",
+    )
+    # 2. Pending P. KHĐT-KT scheduling request
+    demo_req_2 = RoomRequest(
+        request_code="REQ-DEMO-002",
+        channel=RequestChannel.ONLINE_MAKEUP.value,
+        requester_id=user_map["lecturer1"].user_id,
+        unit_id=unit_map["FIT"],
+        course_section_id="IT3080-MAKEUP-02",
+        num_days=1,
+        usage_date=demo_date_2,
+        shift=UsageShift.SHIFT_3.value,
+        room_type=RoomType.COMPUTER_LAB.value,
+        min_capacity=40,
+        campus="CS-B",
+        preferred_room_id=room_map["PM.301"].room_id,
+        reason="Make-up programming lab session",
+        missed_date=date.today() - timedelta(days=2),
+        missed_shift=UsageShift.SHIFT_1.value,
+        missed_reason="Campus electrical maintenance",
+        is_urgent=False,
+        status=RoomRequestStatus.PENDING_KHDT_INTAKE.value,
+    )
+    # 3. Pending Youth Union approval request
+    demo_req_3 = RoomRequest(
+        request_code="REQ-DEMO-003",
+        channel=RequestChannel.CLUB_YOUTH_UNION.value,
+        requester_id=user_map["student1"].user_id,
+        unit_id=unit_map["YOUTH"],
+        course_section_id="IT-CLUB-HACKATHON",
+        num_days=1,
+        usage_date=demo_date_3,
+        shift=UsageShift.SHIFT_4.value,
+        room_type=RoomType.LECTURE_HALL.value,
+        min_capacity=60,
+        campus="CS-B",
+        preferred_room_id=room_map["H.101"].room_id,
+        reason="Student IT Club kickoff & team formation",
+        is_urgent=False,
+        status=RoomRequestStatus.PENDING_UNIT_APPROVAL.value,
+    )
+    db.add_all([demo_req_1, demo_req_2, demo_req_3])
+    db.flush()
+
+    db.add(
+        RoomAllocation(
+            request_id=demo_req_1.request_id,
+            room_id=room_map["P.201"].room_id,
+            alloc_date=demo_date_1,
+            usage_shift=UsageShift.SHIFT_2.value,
+            alloc_status=AllocationStatus.CONFIRMED.value,
+            active_slot_key=make_active_slot_key(
+                room_map["P.201"].room_id, demo_date_1, UsageShift.SHIFT_2.value
+            ),
+            version=1,
+            published_to_web=True,
+        )
+    )
+    db.add(
+        AuditLog(
+            request_id=demo_req_1.request_id,
+            actor_id=user_map["officer1"].user_id,
+            action="ROOM_ALLOCATED",
+            old_status=RoomRequestStatus.PENDING_KHDT_INTAKE.value,
+            new_status=RoomRequestStatus.ROOM_ALLOCATED.value,
+            details="Seeded demo allocation: P.201 (CS-A).",
+            timestamp=now,
+        )
+    )
     db.commit()

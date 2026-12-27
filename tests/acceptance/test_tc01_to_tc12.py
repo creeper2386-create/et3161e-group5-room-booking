@@ -65,6 +65,9 @@ def test_tc02_standard_request_ge_3_working_days(client: TestClient):
     # Notifications queued via Observer (UEH_EMAIL + PORTAL)
     notifs = client.get("/api/notifications", headers=lec).json()
     assert {n["channel"] for n in notifs} == {"UEH_EMAIL", "PORTAL"}
+    read_res = client.post("/api/notifications/read-all", headers=lec)
+    assert read_res.status_code == 200
+    assert read_res.json()["updated"] >= 2
 
 
 def test_tc03_urgent_boundary_lt_3_working_days(client: TestClient):
@@ -453,6 +456,12 @@ def test_tc10_uis_timetable_sync_and_website_publish(client: TestClient):
     )
     pub = client.get("/api/public/schedule").json()
     assert any(row["course_section_id"] == "PUB-WEB-01" for row in pub)
+    allocs = client.get("/api/scheduling/allocations", headers=off)
+    assert allocs.status_code == 200
+    matched = next(a for a in allocs.json() if a["course_section_id"] == "PUB-WEB-01")
+    assert matched["room_name"] == "P.201"
+    assert matched["campus"] == "CS-A"
+    assert matched["shift_label"] is not None
 
 
 def test_tc11_one_year_archival_guard_and_retrieval(client: TestClient):
