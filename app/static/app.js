@@ -28,10 +28,20 @@ const ROLE_LABELS = {
   SYSTEM_ADMIN: "System Administrator",
 };
 
+const CAMPUS_LABELS = {
+  "CS-A": "Campus A",
+  "CS-B": "Campus B",
+  "CS-N": "Campus N",
+};
+
+function campusLabel(code) {
+  return CAMPUS_LABELS[code] || code || "";
+}
+
 const CHANNEL_LABELS = {
   ONLINE_MAKEUP: "Make-up lecture",
   ONLINE_EVENT: "Department event",
-  ANNUAL_PLAN_QT1301: "Annual plan (QT.13.01)",
+  ANNUAL_PLAN_QT1301: "Annual plan",
   CLUB_YOUTH_UNION: "Club activity",
 };
 
@@ -534,9 +544,9 @@ async function markAllRead() {
 function renderCampusPills(containerId, activeCampus, onSelectFnName) {
   const campuses = [
     ["", "All campuses"],
-    ["CS-A", "CS-A"],
-    ["CS-B", "CS-B"],
-    ["CS-N", "CS-N"],
+    ["CS-A", "Campus A"],
+    ["CS-B", "Campus B"],
+    ["CS-N", "Campus N"],
   ];
   document.getElementById(containerId).innerHTML = campuses
     .map(
@@ -577,7 +587,7 @@ async function loadPublicSchedule() {
     box.innerHTML = `
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Date</th><th>Shift</th><th>Room</th><th>Section / Event</th><th>Status</th></tr></thead>
+          <thead><tr><th>Date</th><th>Shift</th><th>Room</th><th>Class / Event</th><th>Status</th></tr></thead>
           <tbody>
             ${rows
               .map(
@@ -585,7 +595,7 @@ async function loadPublicSchedule() {
               <tr>
                 <td><div class="cell-primary">${esc(formatDate(r.alloc_date))}</div></td>
                 <td><div>${esc(r.shift_label)}</div><div class="cell-sub">${esc(ROOM_TYPE_LABELS[r.room_type] || r.room_type)}</div></td>
-                <td><div class="cell-primary">${esc(r.room_name)}</div><div class="cell-sub">${esc(r.campus)}</div></td>
+                <td><div class="cell-primary">${esc(r.room_name)}</div><div class="cell-sub">${esc(campusLabel(r.campus))}</div></td>
                 <td><div class="cell-primary">${esc(r.course_section_id)}</div><div class="cell-sub">${esc(r.request_code)}</div></td>
                 <td>${statusBadge(r.alloc_status)}</td>
               </tr>`
@@ -650,7 +660,7 @@ async function loadAvailability() {
               (r) => `
             <tr>
               <td style="min-width:190px;">
-                <div class="cell-primary">${esc(r.room_name)} <span class="cell-sub" style="font-weight:400;">· ${esc(r.campus)}</span></div>
+                <div class="cell-primary">${esc(r.room_name)} <span class="cell-sub" style="font-weight:400;">· ${esc(campusLabel(r.campus))}</span></div>
                 <div class="cell-sub">${esc(ROOM_TYPE_LABELS[r.room_type] || r.room_type)} · ${r.capacity} seats</div>
               </td>
               ${r.slots
@@ -882,7 +892,7 @@ async function loadMyRequests() {
               <tr>
                 <td>
                   <div class="cell-primary">${esc(r.course_section_id)} ${r.is_urgent ? '<span class="status-pill status-red" style="margin-left:6px;">Urgent</span>' : ""}</div>
-                  <div class="cell-sub">${esc(r.request_code)} · ${esc(r.campus)}</div>
+                  <div class="cell-sub">${esc(r.request_code)} · ${esc(campusLabel(r.campus))}</div>
                 </td>
                 <td>
                   <div class="cell-primary">${esc(formatDate(r.usage_date))}</div>
@@ -1048,7 +1058,7 @@ async function loadApprovals() {
         <div class="approval-card">
           <div>
             <div class="cell-primary" style="font-size:15px;">${esc(r.course_section_id)} <span class="chip" style="margin-left:6px;">Club activity</span></div>
-            <div class="cell-sub" style="margin-top:4px;">${esc(formatDate(r.usage_date))} · ${esc(SHIFT_LABELS[r.shift] || r.shift)} · ${esc(r.campus)} · Min ${r.min_capacity} seats</div>
+            <div class="cell-sub" style="margin-top:4px;">${esc(formatDate(r.usage_date))} · ${esc(SHIFT_LABELS[r.shift] || r.shift)} · ${esc(campusLabel(r.campus))} · Min ${r.min_capacity} seats</div>
             <div class="cell-sub" style="margin-top:4px;">${esc(r.reason)}</div>
           </div>
           <div class="btn-row">
@@ -1126,7 +1136,7 @@ async function submitDecision(kind, id, decision, reason, overdueJust) {
   }
 }
 
-/* ---------- 6. Scheduling (P. KHĐT-KT) ---------- */
+/* ---------- 6. Scheduling ---------- */
 function switchSchedTab(tab) {
   state.schedTab = tab;
   const btns = document.querySelectorAll("#schedTabs .seg-btn");
@@ -1166,7 +1176,7 @@ async function loadScheduling() {
                   const opts = activeRooms
                     .map(
                       (rm) =>
-                        `<option value="${rm.room_id}" ${Number(defaultRoom) === rm.room_id ? "selected" : ""}>${esc(rm.room_name)} · ${esc(rm.campus)} (${rm.capacity})</option>`
+                        `<option value="${rm.room_id}" ${Number(defaultRoom) === rm.room_id ? "selected" : ""}>${esc(rm.room_name)} · ${esc(campusLabel(rm.campus))} (${rm.capacity})</option>`
                     )
                     .join("");
                   return `
@@ -1202,7 +1212,7 @@ async function loadScheduling() {
       box.innerHTML = `
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Room</th><th>Date &amp; Shift</th><th>Section / Event</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Room</th><th>Date &amp; Shift</th><th>Class / Event</th><th>Status</th><th></th></tr></thead>
             <tbody>
               ${allocs
                 .map(
@@ -1210,7 +1220,7 @@ async function loadScheduling() {
                 <tr>
                   <td>
                     <div class="cell-primary">${esc(a.room_name || `Room #${a.room_id}`)}</div>
-                    <div class="cell-sub">${esc(a.campus || "")}</div>
+                    <div class="cell-sub">${esc(campusLabel(a.campus))}</div>
                   </td>
                   <td>
                     <div class="cell-primary">${esc(formatDate(a.alloc_date))}</div>
@@ -1326,7 +1336,7 @@ async function submitOfficerNote(ev, reqId, action) {
 function openSwapModal(allocId, currentRoomId) {
   const options = state.rooms
     .filter((r) => r.room_status === "ACTIVE" && r.room_id !== currentRoomId)
-    .map((r) => `<option value="${r.room_id}">${esc(r.room_name)} · ${esc(r.campus)} (${r.capacity} seats)</option>`)
+    .map((r) => `<option value="${r.room_id}">${esc(r.room_name)} · ${esc(campusLabel(r.campus))} (${r.capacity} seats)</option>`)
     .join("");
   openModal({
     title: "Swap room allocation",
@@ -1396,10 +1406,10 @@ async function submitRevoke(allocId) {
 
 function openUisSyncModal() {
   const opts = state.rooms
-    .map((r) => `<option value="${r.room_id}">${esc(r.room_name)} · ${esc(r.campus)}</option>`)
+    .map((r) => `<option value="${r.room_id}">${esc(r.room_name)} · ${esc(campusLabel(r.campus))}</option>`)
     .join("");
   openModal({
-    title: "Sync class entry from UIS",
+    title: "Sync timetable entry",
     bodyHtml: `
       <form id="uisForm" onsubmit="submitUisSync(event)">
         <div class="form-grid-2">
@@ -1430,8 +1440,8 @@ function openUisSyncModal() {
           </div>
         </div>
         <div class="field">
-          <label for="uisCode">Course code</label>
-          <input id="uisCode" type="text" required placeholder="e.g. ET3161E-EXAM-01" />
+          <label for="uisCode">Course or class name</label>
+          <input id="uisCode" type="text" required placeholder="e.g. Software Systems Exam" />
         </div>
       </form>`,
     footHtml: `
@@ -1465,7 +1475,7 @@ async function submitUisSync(ev) {
   }
 }
 
-/* ---------- 7. Facility Handover (P. CSVC) ---------- */
+/* ---------- 7. Facility Handover ---------- */
 function switchHandoverTab(tab) {
   state.handoverTab = tab;
   const btns = document.querySelectorAll("#handoverTabs .seg-btn");
@@ -1510,7 +1520,7 @@ async function loadHandover() {
                     return `
                     <tr>
                       <td>
-                        <div class="cell-primary">${esc(r.room_name)} · ${esc(r.campus)}</div>
+                        <div class="cell-primary">${esc(r.room_name)} · ${esc(campusLabel(r.campus))}</div>
                         <div style="margin-top:3px;">${r.equipment.map((eq) => `<span class="chip">${esc(eq)}</span>`).join("")}</div>
                       </td>
                       <td>
@@ -1542,7 +1552,7 @@ async function loadHandover() {
               <div class="room-card-top">
                 <div>
                   <div class="room-card-name">${esc(r.room_name)}</div>
-                  <div class="room-card-meta">${esc(r.campus)} · ${esc(ROOM_TYPE_LABELS[r.room_type] || r.room_type)} · ${r.capacity} seats</div>
+                  <div class="room-card-meta">${esc(campusLabel(r.campus))} · ${esc(ROOM_TYPE_LABELS[r.room_type] || r.room_type)} · ${r.capacity} seats</div>
                 </div>
                 ${statusBadge(r.room_status)}
               </div>

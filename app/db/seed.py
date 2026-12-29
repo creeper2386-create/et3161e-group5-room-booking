@@ -1,4 +1,4 @@
-"""Idempotent seed data for ET3161E Group 5 demonstration & testing."""
+"""Idempotent seed data for demonstration & testing."""
 
 import json
 from datetime import date, timedelta
@@ -243,7 +243,7 @@ def seed_database(db: Session) -> None:
             room_id=room_map["P.302"].room_id,
             schedule_date=base_day,
             usage_shift=UsageShift.SHIFT_1.value,
-            course_code="ET3161E-2026-01",
+            course_code="Software Systems",
             schedule_type="LECTURE",
             synced_at=now,
         ),
@@ -252,7 +252,7 @@ def seed_database(db: Session) -> None:
             room_id=room_map["PM.301"].room_id,
             schedule_date=base_day,
             usage_shift=UsageShift.SHIFT_2.value,
-            course_code="IT2010-LAB-02",
+            course_code="Database Lab",
             schedule_type="EXAM",
             synced_at=now,
         ),
@@ -261,7 +261,7 @@ def seed_database(db: Session) -> None:
             room_id=room_map["P.201"].room_id,
             schedule_date=base_day + timedelta(days=1),
             usage_shift=UsageShift.SHIFT_3.value,
-            course_code="ECO102-2026-05",
+            course_code="Microeconomics",
             schedule_type="LECTURE",
             synced_at=now,
         ),
@@ -275,11 +275,11 @@ def seed_database(db: Session) -> None:
 
     # 1. Confirmed booking so Public Schedule, Allocations & Handover show live data on open
     demo_req_1 = RoomRequest(
-        request_code="REQ-DEMO-001",
+        request_code="BK-2026-001",
         channel=RequestChannel.ONLINE_EVENT.value,
         requester_id=user_map["lecturer1"].user_id,
         unit_id=unit_map["FIT"],
-        course_section_id="ET3161E-DEMO-01",
+        course_section_id="Capstone Design Review Workshop",
         num_days=1,
         usage_date=demo_date_1,
         shift=UsageShift.SHIFT_2.value,
@@ -287,18 +287,18 @@ def seed_database(db: Session) -> None:
         min_capacity=40,
         campus="CS-A",
         preferred_room_id=room_map["P.201"].room_id,
-        reason="Capstone design review workshop",
+        reason="Department capstone design review workshop",
         is_urgent=False,
         status=RoomRequestStatus.ROOM_ALLOCATED.value,
-        decision_note="Allocated P.201 (1 shift) & published to schedule.",
+        decision_note="Assigned Room P.201 (Campus A) and published to schedule.",
     )
     # 2. Pending P. KHĐT-KT scheduling request
     demo_req_2 = RoomRequest(
-        request_code="REQ-DEMO-002",
+        request_code="BK-2026-002",
         channel=RequestChannel.ONLINE_MAKEUP.value,
         requester_id=user_map["lecturer1"].user_id,
         unit_id=unit_map["FIT"],
-        course_section_id="IT3080-MAKEUP-02",
+        course_section_id="Python Lab — Make-up Session",
         num_days=1,
         usage_date=demo_date_2,
         shift=UsageShift.SHIFT_3.value,
@@ -306,7 +306,7 @@ def seed_database(db: Session) -> None:
         min_capacity=40,
         campus="CS-B",
         preferred_room_id=room_map["PM.301"].room_id,
-        reason="Make-up programming lab session",
+        reason="Make-up computer lab session for students",
         missed_date=date.today() - timedelta(days=2),
         missed_shift=UsageShift.SHIFT_1.value,
         missed_reason="Campus electrical maintenance",
@@ -315,11 +315,11 @@ def seed_database(db: Session) -> None:
     )
     # 3. Pending Youth Union approval request
     demo_req_3 = RoomRequest(
-        request_code="REQ-DEMO-003",
+        request_code="BK-2026-003",
         channel=RequestChannel.CLUB_YOUTH_UNION.value,
         requester_id=user_map["student1"].user_id,
         unit_id=unit_map["YOUTH"],
-        course_section_id="IT-CLUB-HACKATHON",
+        course_section_id="Student IT Club Kickoff",
         num_days=1,
         usage_date=demo_date_3,
         shift=UsageShift.SHIFT_4.value,
@@ -355,7 +355,7 @@ def seed_database(db: Session) -> None:
             action="ROOM_ALLOCATED",
             old_status=RoomRequestStatus.PENDING_KHDT_INTAKE.value,
             new_status=RoomRequestStatus.ROOM_ALLOCATED.value,
-            details="Seeded demo allocation: P.201 (CS-A).",
+            details="Confirmed room allocation: P.201 (Campus A).",
             timestamp=now,
         )
     )

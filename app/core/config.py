@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"
     environment: str = "development"
     database_url: str = "sqlite:///./data/room_booking.db"
-    secret_key: str = "et3161e-group5-dev-secret-change-in-production-2026"
+    secret_key: str = "campus-rooms-dev-secret-change-in-production-2026"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 480
     log_level: str = "INFO"

@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint – ET3161E Group 5 Room Reservation System."""
+"""FastAPI application entrypoint for the Classroom & Computer Lab Reservation System."""
 
 import logging
 import time
@@ -48,8 +48,8 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=settings.app_version,
         description=(
-            "ET3161E Group 5 Course Project – Classroom & Computer Lab Reservation Management "
-            "System compliant with KHĐTKT.QT.13 (Decision 3294/QĐ-ĐHKT-KHĐTKT)."
+            "Classroom & Computer Lab Reservation Management System for university "
+            "classrooms and computer labs."
         ),
         lifespan=lifespan,
     )

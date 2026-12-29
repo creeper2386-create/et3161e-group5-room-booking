@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Campus Rooms — Classroom &amp; Lab Booking</title>
-  <link rel="stylesheet" href="/static/styles.css?v=2" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -141,8 +141,8 @@
                       </select>
                     </div>
                     <div class="field">
-                      <label for="reqSection">Course section or event code</label>
-                      <input id="reqSection" type="text" required placeholder="e.g. ET3161E-MAKEUP-01" />
+                      <label for="reqSection">Class or event name</label>
+                      <input id="reqSection" type="text" required placeholder="e.g. Calculus Make-up or AI Workshop" />
                     </div>
                   </div>
                   <div class="field">
@@ -178,9 +178,9 @@
                     <div class="field">
                       <label for="reqCampus">Campus</label>
                       <select id="reqCampus" onchange="refreshPreferredRoomOptions()">
-                        <option value="CS-A">Campus A (CS-A)</option>
-                        <option value="CS-B" selected>Campus B (CS-B)</option>
-                        <option value="CS-N">Campus N (CS-N)</option>
+                        <option value="CS-A">Campus A</option>
+                        <option value="CS-B" selected>Campus B</option>
+                        <option value="CS-N">Campus N</option>
                       </select>
                     </div>
                     <div class="field">
@@ -238,7 +238,7 @@
 
             <div id="bookAnnualPane" class="card-pad hidden">
               <div class="callout callout-info">
-                <strong>Annual Usage Plan (Form QT.13.01)</strong>
+                <strong>Annual Usage Plan</strong>
                 <span>For departments and lecturers planning recurring lab or exam needs. Due before December of the preceding year.</span>
               </div>
               <form id="annualPlanForm" onsubmit="submitAnnualPlan(event)">
@@ -255,7 +255,7 @@
                 <div class="form-grid-2">
                   <div class="field">
                     <label for="planSection">Program or exam code</label>
-                    <input id="planSection" type="text" required placeholder="e.g. EXIT-ENG-2027" />
+                    <input id="planSection" type="text" required placeholder="e.g. English Proficiency Exam 2027" />
                   </div>
                   <div class="field">
                     <label for="planDate">First planned date</label>
@@ -389,6 +389,6 @@
 
   <div id="toastStack" class="toast-stack"></div>
 
-  <script src="/static/app.js?v=2"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>
